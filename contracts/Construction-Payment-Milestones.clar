@@ -450,6 +450,32 @@
     )
 )
 
+(define-public (deposit-escrow
+        (project-id uint)
+        (amount uint)
+    )
+    (let (
+            (project-data (unwrap! (map-get? projects { project-id: project-id })
+                err-project-not-found
+            ))
+            (escrow-data (unwrap! (map-get? project-escrow { project-id: project-id })
+                err-insufficient-funds
+            ))
+        )
+        (asserts! (is-client project-id tx-sender) err-unauthorized)
+        (asserts! (is-eq (get status project-data) project-active)
+            err-invalid-project-state
+        )
+        (asserts! (> amount u0) err-invalid-amount)
+        (try! (stx-transfer? amount tx-sender (as-contract tx-sender)))
+        (map-set project-escrow { project-id: project-id } { balance: (+ (get balance escrow-data) amount) })
+        (map-set projects { project-id: project-id }
+            (merge project-data { total-amount: (+ (get total-amount project-data) amount) })
+        )
+        (ok true)
+    )
+)
+
 (define-read-only (get-project (project-id uint))
     (map-get? projects { project-id: project-id })
 )
