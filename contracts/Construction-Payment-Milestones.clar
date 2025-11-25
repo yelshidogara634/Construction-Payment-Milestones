@@ -513,3 +513,29 @@
 (define-read-only (get-next-project-id)
     (var-get next-project-id)
 )
+
+(define-read-only (get-project-overview (project-id uint))
+    (let (
+            (project-data (map-get? projects { project-id: project-id }))
+            (escrow-balance (get-project-escrow-balance project-id))
+            (milestone-count (get-milestone-count project-id))
+        )
+        (match project-data
+            project-found (some {
+                project-id: project-id,
+                client: (get client project-found),
+                contractor: (get contractor project-found),
+                inspector: (get inspector project-found),
+                total-amount: (get total-amount project-found),
+                paid-amount: (get paid-amount project-found),
+                status: (get status project-found),
+                created-at: (get created-at project-found),
+                title: (get title project-found),
+                description: (get description project-found),
+                escrow-balance: escrow-balance,
+                milestone-count: milestone-count,
+            })
+            none
+        )
+    )
+)
